@@ -1,6 +1,6 @@
 'use strict';
 
-// Sound is requested on every load; browsers may require a user gesture first.
+// Browsers may require a user gesture before allowing background music.
 const MUSIC_VOLUME = 0.45;
 const music = document.querySelector('#background-music');
 const soundButton = document.querySelector('.sound-toggle');
@@ -21,22 +21,35 @@ function placeSoundButton() {
 }
 placeSoundButton();
 mobileHeader.addEventListener('change', placeSoundButton);
-// Carry a manual mute between site pages. Reloading starts a fresh visit.
 const muteKey = 'bx-site-muted';
-function readMusicPreference() {
-  try { return sessionStorage.getItem(muteKey) !== 'yes'; }
-  catch { return true; }
+function saveMusicPreference(enabled) {
+  const value = enabled ? 'no' : 'yes';
+  try {
+    localStorage.setItem(muteKey, value);
+  } catch {
+    try { sessionStorage.setItem(muteKey, value); } catch { /* Keep the choice in memory. */ }
+  }
 }
-try {
-  if (performance.getEntriesByType('navigation')[0]?.type === 'reload') sessionStorage.removeItem(muteKey);
-} catch { /* Session storage may be unavailable. */ }
-let wantsMusic = readMusicPreference();
+function readMusicPreference(fallback) {
+  try {
+    const stored = localStorage.getItem(muteKey);
+    if (stored !== null) return stored !== 'yes';
+  } catch { /* Try the current tab's storage. */ }
+  try {
+    const previous = sessionStorage.getItem(muteKey);
+    if (previous !== null) {
+      saveMusicPreference(previous !== 'yes');
+      return previous !== 'yes';
+    }
+  } catch { /* Storage may be disabled. */ }
+  return fallback;
+}
+let wantsMusic = readMusicPreference(true);
 let musicPending = false;
-let musicHasStarted = false;
 // Request audio after the first scene is ready; user gestures can start it earlier.
 music.autoplay = false;
 music.volume = MUSIC_VOLUME;
-music.muted = false;
+music.muted = !wantsMusic;
 soundButton.hidden = false;
 
 function updateSoundButton() {
@@ -58,25 +71,25 @@ function startMusic() {
     updateSoundButton();
   });
 }
-soundButton.addEventListener('click', () => {
-  if (wantsMusic && musicHasStarted) {
-    wantsMusic = false;
-    music.pause();
-  } else {
-    wantsMusic = true;
-    startMusic();
-  }
-  try {
-    if (wantsMusic) sessionStorage.removeItem(muteKey);
-    else sessionStorage.setItem(muteKey, 'yes');
-  } catch { /* The current document still keeps the preference. */ }
+function applyMusicPreference(enabled) {
+  wantsMusic = enabled;
+  music.muted = !enabled;
+  if (enabled) startMusic();
+  else music.pause();
   updateSoundButton();
+}
+soundButton.addEventListener('click', () => {
+  const enabled = !wantsMusic || music.paused;
+  saveMusicPreference(enabled);
+  applyMusicPreference(enabled);
+});
+window.addEventListener('storage', event => {
+  if (event.key === muteKey || event.key === null) {
+    applyMusicPreference(readMusicPreference(wantsMusic));
+  }
 });
 window.addEventListener('pageshow', event => {
-  if (!event.persisted) return;
-  wantsMusic = readMusicPreference();
-  if (wantsMusic) startMusic(); else music.pause();
-  updateSoundButton();
+  if (event.persisted) applyMusicPreference(readMusicPreference(wantsMusic));
 });
 function unlockMusic(event) {
   if (event.target.closest?.('.sound-toggle') || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -90,7 +103,6 @@ document.addEventListener('visibilitychange', () => {
 });
 ['playing', 'pause', 'error'].forEach(event => music.addEventListener(event, updateSoundButton));
 music.addEventListener('playing', () => {
-  musicHasStarted = true;
   if (!wantsMusic || document.hidden) music.pause();
 });
 updateSoundButton();
