@@ -7,7 +7,7 @@ const INTRO_TIMEOUT = 6500;
 const VIDEO_TIMEOUT = 3500;
 const LOOP_CROSSFADE_MS = 300;
 const sceneWidth = mobileHeader.matches ? 960 : 1600;
-const loopSource = `assets/motion/v1/loop-${sceneWidth}.mp4`;
+const loopSource = `/assets/motion/v1/loop-${sceneWidth}.mp4`;
 
 function prepareLoop() {
   if (!loop.hasAttribute('src')) loop.src = loopSource;
@@ -188,7 +188,7 @@ async function startIntro() {
 
 function syncPlayback() {
   if (state !== 'loop') return;
-  if (document.hidden || !inView || reducedMotion.matches || window.bxExchangeOpen) {
+  if (!hero.isConnected || document.hidden || !inView || reducedMotion.matches || window.bxExchangeOpen) {
     loopVideos.forEach(video => video.pause());
     cancelAnimationFrame(loopFrame);
   } else {
@@ -215,7 +215,7 @@ reducedMotion.addEventListener('change', event => {
   if (document.documentElement.classList.contains('desk-entry')) return;
   if (event.matches) staticScene();
   else if (state === 'static') {
-    if (!intro.src) intro.src = `assets/motion/v1/intro-${sceneWidth}.mp4`;
+    if (!intro.src) intro.src = `/assets/motion/v1/intro-${sceneWidth}.mp4`;
     intro.load();
     setState('loading');
     boot();

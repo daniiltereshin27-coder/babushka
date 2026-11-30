@@ -12,15 +12,17 @@
   <link rel="stylesheet" href="/assets/site-header.css">
   <script defer src="/assets/site-header.js"></script>
   <link rel="icon" href="/assets/logo-headscarf.png">
-  <link rel="stylesheet" href="/assets/about/yarn-globe/yarn-globe.css">
-  <link rel="stylesheet" href="/assets/about/about.css">
-  <script type="module" src="/assets/about/yarn-globe/yarn-globe.js"></script>
+  <link data-landing-style rel="stylesheet" href="/assets/about/yarn-globe/yarn-globe.css">
+  <link data-landing-style rel="stylesheet" href="/assets/about/about.css">
+  <script data-landing-init type="module" src="/assets/about/yarn-globe/yarn-globe.js"></script>
+  <script defer src="/assets/landing.js"></script>
 </head>
 <body>
 <audio id="background-music" src="/assets/motion/v1/music.mp3" loop controls preload="none" aria-label="Фоновая музыка"></audio>
 <button class="sound-toggle" type="button" aria-label="Выключить музыку" aria-pressed="true" hidden>
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg>
 </button>
+<div data-landing="about" style="display:contents">
 <header class="header">
   <a class="brand" href="/" aria-label="Babushka Exchange — главная">
     <img src="/assets/logo-headscarf.png" alt="" width="48" height="52">
@@ -152,5 +154,6 @@
     </div>
   </section>
 </main>
+</div>
 </body>
 </html>

@@ -21,8 +21,16 @@ async function check(width) {
   };
   await page.addInitScript(() => {
     window.entryFrames = [];
-    if (!['#exchange','#rules','#contacts'].includes(location.hash)) return;
+    let lastURL;
+    let captured;
     function sample() {
+      requestAnimationFrame(sample);
+      if (lastURL !== location.href) {
+        lastURL = location.href;
+        window.entryFrames = [];
+        captured = false;
+      }
+      if (captured || !['#exchange','#rules','#contacts'].includes(location.hash)) return;
       const desk = document.querySelector('#exchange');
       if (desk) {
         const css = getComputedStyle(desk);
@@ -30,9 +38,8 @@ async function check(width) {
           hero:getComputedStyle(document.querySelector('#home')).display,
           desk:css.visibility, opacity:css.opacity,
         });
-        if (desk.classList.contains('is-open')) return;
+        captured = desk.classList.contains('is-open');
       }
-      requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
   });
@@ -119,6 +126,7 @@ async function check(width) {
   if (!mobile) await visible('.desk-flight.is-visible');
   await visible('#exchange.is-open');
   await menu('/about/');
+  await page.waitForURL('**/about/');
   assert.equal(new URL(page.url()).pathname, '/about/');
   if (mobile) await page.locator('.menu-toggle').click();
   assert.equal(await page.locator('.navigation [aria-disabled="true"]').textContent(), 'Партнёры');

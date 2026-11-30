@@ -7,16 +7,21 @@ const soundButton = document.querySelector('.sound-toggle');
 // Keep the original desktop position; mobile sound travels with the shared header.
 const soundHome = document.createComment('sound-toggle desktop position');
 soundButton.before(soundHome);
-const telegramIcon = document.querySelector('.header-telegram');
-const telegramHome = document.createComment('Telegram desktop position');
-telegramIcon.before(telegramHome);
 const mobileHeader = window.matchMedia('(max-width: 900px)');
+const telegramPositions = new WeakMap();
 function placeSoundButton() {
-  if (mobileHeader.matches) {
-    document.querySelector('.menu-toggle').before(soundButton, telegramIcon);
-  } else {
+  const icon = document.querySelector('.header-telegram');
+  if (!icon) return;
+  let position = telegramPositions.get(icon);
+  if (!position) {
+    position = document.createComment('Telegram desktop position');
+    icon.before(position);
+    telegramPositions.set(icon, position);
+  }
+  if (mobileHeader.matches) document.querySelector('.menu-toggle').before(soundButton, icon);
+  else {
     soundHome.after(soundButton);
-    telegramHome.after(telegramIcon);
+    position.after(icon);
   }
 }
 placeSoundButton();
@@ -112,26 +117,26 @@ document.addEventListener('bx:scene-ready', () => {
   startMusic();
 }, {once:true});
 
-const menuButton = document.querySelector('.menu-toggle');
-const navigation = document.querySelector('#navigation');
 function closeMenu() {
-  navigation.classList.remove('is-open');
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuButton.setAttribute('aria-label', 'Открыть меню');
+  document.querySelector('.navigation')?.classList.remove('is-open');
+  const button = document.querySelector('.menu-toggle');
+  button?.setAttribute('aria-expanded', 'false');
+  button?.setAttribute('aria-label', 'Открыть меню');
 }
-menuButton.addEventListener('click', () => {
-  const open = menuButton.getAttribute('aria-expanded') !== 'true';
-  navigation.classList.toggle('is-open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+document.addEventListener('click', event => {
+  const button = event.target.closest('.menu-toggle');
+  if (button) {
+    const open = document.querySelector('.navigation').classList.toggle('is-open');
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  } else if (event.target.closest('.navigation a') || !event.target.closest('.header')) closeMenu();
 });
-navigation.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+  const button = document.querySelector('.menu-toggle[aria-expanded="true"]');
+  if (event.key === 'Escape' && button) {
     closeMenu();
-    menuButton.focus();
+    button.focus();
   }
 });
-document.addEventListener('click', event => { if (!event.target.closest('.header')) closeMenu(); });
 mobileHeader.addEventListener('change', closeMenu);
 document.documentElement.classList.add('js');

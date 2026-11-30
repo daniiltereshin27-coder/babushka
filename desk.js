@@ -1,6 +1,7 @@
 'use strict';
 (() => {
-  const $=selector=>document.querySelector(selector);
+  const homeView = document.querySelector('[data-landing="home"]');
+  const $ = selector => homeView.querySelector(selector);
   const section=$('#exchange'),heroSection=$('.hero'),sharedHeader=$('header.header');
   const headerHome=heroSection.querySelector('.hero__ui'),headerSlot=$('.desk__header-slot');
   const form=$('#exchange-form'),from=$('#send-currency'),to=$('#receive-currency');
@@ -98,8 +99,8 @@
   let opening = false;
   function renderChoices(){
     for(const [side,select,order] of [['send',from,sendOrder],['receive',to,receiveOrder]]){
-      const filter=document.querySelector('#'+side+'-type').value;
-      const grid=document.querySelector('#'+side+'-choices');
+      const filter=$('#'+side+'-type').value;
+      const grid=$('#'+side+'-choices');
       const keys=syncCurrencyOptions(side);
       if (mobileCalculator.matches) {
         const trigger = $('#' + side + '-picker');
@@ -158,7 +159,7 @@
       for(const button of grid.querySelectorAll('.desk__currency'))button.setAttribute('aria-pressed',String(button.dataset.key===select.value));
     }
   }
-  ['send','receive'].forEach(side=>document.querySelector('#'+side+'-type').addEventListener('change',()=>{update();resetCountdown();revealSelection(side);}));
+  ['send','receive'].forEach(side=>$('#'+side+'-type').addEventListener('change',()=>{update();resetCountdown();revealSelection(side);}));
   compactCurrencies.addEventListener('change',renderChoices);
 
   let quoteVersion=0;
@@ -253,7 +254,7 @@
     $('.desk__timer').setAttribute('aria-label',`Обновление расчёта через ${seconds} секунд`);
   }
   function tick(){
-    if(!window.bxExchangeOpen)return;
+    if(!homeView.isConnected || !window.bxExchangeOpen)return;
     if(Date.now()>=deadline){update();deadline=Date.now()+60000;refreshCount++;$('#rate-status').textContent='Расчёт обновлён';$('#rate-status').dataset.refreshCount=refreshCount;}
     paintCountdown();
   }
@@ -506,6 +507,7 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
   }
 
   async function applyRoute(animate) {
+    if (!homeView.isConnected || location.pathname === '/about/') return;
     const version = ++routeVersion;
     const hash = animate ? '#exchange' : location.hash;
     if (opening) {
@@ -569,17 +571,35 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
     }
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && section.classList.contains('is-open') && !dialog.open && !cityDialog.open && !picker.open) navigate('#home');
+    if (event.key === 'Escape' && homeView.isConnected && section.classList.contains('is-open') && !dialog.open && !cityDialog.open && !picker.open) navigate('#home');
   });
   // Escape closing the dialog must not also close the scene in the same event.
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
-  if(window.BXServer){
+  function selectLinkedRoute() {
+    if (!window.BXServer) return;
     const params=new URLSearchParams(location.search);
     if(sendOrder.includes(params.get('src')) && receiveOrder.includes(params.get('dst'))){
       from.value=params.get('src');to.value=params.get('dst');
       if(params.get('city')){previousPair=from.value+'>'+to.value;setCity('send',params.get('city'));setCity('receive',params.get('city'));}
       if(params.get('amount'))amount.value=params.get('amount');
     }
+  }
+  document.addEventListener('bx:landing-leave', () => {
+    if (!homeView.isConnected) return;
+    ++routeVersion;
+    if (opening) {
+      window.hideDeskFlight();
+      opening = false;
+    }
+  });
+  document.addEventListener('bx:landing-return', () => {
+    if (!homeView.isConnected) return;
+    selectLinkedRoute();
+    update();
+    applyRoute(false);
+  });
+  selectLinkedRoute();
+  if (window.BXServer) {
     let catalogSequence = 0;
     window.addEventListener('storage',async event=>{
       if (event.key === 'bx:catalog-updated') {

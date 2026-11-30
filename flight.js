@@ -20,11 +20,11 @@
       video.preload = 'metadata';
       video.disablePictureInPicture = true;
       video.hidden = true;
-      video.src = `assets/motion/v1/desk-flight-${index + 1}-1600.mp4`;
+      video.src = `/assets/motion/v1/desk-flight-${index + 1}-1600.mp4`;
       layer.append(video);
       variants.push({at, video});
     }
-    document.body.append(layer);
+    hero.closest('[data-landing]').append(layer);
   }
   intro.addEventListener('timeupdate', () => {
     if (intro.currentTime >= REVEAL_AT) prepareFlight();

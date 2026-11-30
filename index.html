@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0e0b08">
   <meta name="description" content="Babushka Exchange — обмен криптовалюты в любой точке мира.">
   <title>Babushka Exchange — Бабушка обменяет</title>
-  <link rel="icon" type="image/svg+xml" href="assets/logo-headscarf.png">
-  <script>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-headscarf.png">
+  <script data-landing-init>
     // Select the scene before the first paint, including links with a city query.
     const deskHashes = new Set(['#exchange', '#rules', '#contacts']);
     const deskEntry = deskHashes.has(location.hash);
@@ -17,62 +17,64 @@
     scenePoster.rel = 'preload';
     scenePoster.as = 'image';
     scenePoster.fetchPriority = 'high';
-    scenePoster.href = deskEntry ? 'assets/motion/v1/desk-final.webp' :
-      matchMedia('(max-width: 900px)').matches ? 'assets/mobile/scene-dark.jpg' : 'assets/motion/v1/scene-dark.webp';
+    scenePoster.href = deskEntry ? '/assets/motion/v1/desk-final.webp' :
+      matchMedia('(max-width: 900px)').matches ? '/assets/mobile/scene-dark.jpg' : '/assets/motion/v1/scene-dark.webp';
     document.head.append(scenePoster);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site-header.css">
-  <link rel="stylesheet" href="styles.css?v=20261118-r2">
-  <script>
+  <link data-landing-style href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site-header.css">
+  <link data-landing-style rel="stylesheet" href="/styles.css?v=20261118-r2">
+  <script data-landing-init>
     window.bxBootGuard = setTimeout(function () {
       if (!window.bxReady) document.documentElement.classList.remove('js');
     }, 6500);
   </script>
-  <link rel="stylesheet" href="desk.css?v=sticky-header-20261118">
-  <link rel="stylesheet" href="calculator-typography.css?v=compact-currencies">
-  <script src="assets/site-header.js" defer></script>
-  <script src="main.js?v=safari-20261118" defer></script>
-  <script src="flight.js?v=desktop-only-20261118" defer></script>
-  <script src="exchange-catalog.js?v=server1" defer></script>
-  <script src="exchange-core.js?v=2" defer></script>
-  <script src="desk.js?v=tiers1" defer></script>
-  <link rel="stylesheet" href="mobile-framing.css?v=20261118-r2" media="(max-width: 900px) and (orientation: portrait)">
-  <script defer src="mobile-framing.js"></script>
+  <link data-landing-style rel="stylesheet" href="/desk.css?v=sticky-header-20261118">
+  <link data-landing-style rel="stylesheet" href="/calculator-typography.css?v=compact-currencies">
+  <script src="/assets/site-header.js" defer></script>
+  <script data-landing-init src="/main.js?v=safari-20261118" defer></script>
+  <script data-landing-init src="/flight.js?v=desktop-only-20261118" defer></script>
+  <script data-landing-init src="/exchange-catalog.js?v=server1" defer></script>
+  <script data-landing-init src="/exchange-core.js?v=2" defer></script>
+  <script data-landing-init src="/desk.js?v=tiers1" defer></script>
+  <link data-landing-style rel="stylesheet" href="/mobile-framing.css?v=20261118-r2" media="(max-width: 900px) and (orientation: portrait)">
+  <script data-landing-init defer src="/mobile-framing.js"></script>
+  <script defer src="/assets/landing.js"></script>
 </head>
 <body>
-  <audio id="background-music" src="assets/motion/v1/music.mp3" loop controls preload="none" aria-label="Фоновая музыка"></audio>
+  <audio id="background-music" src="/assets/motion/v1/music.mp3" loop controls preload="none" aria-label="Фоновая музыка"></audio>
   <button class="sound-toggle" type="button" aria-label="Выключить музыку" aria-pressed="true" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg>
   </button>
+<div data-landing="home" style="display:contents">
   <a class="skip-link" href="#exchange">Перейти к обмену</a>
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title" data-state="loading">
       <div class="hero__scene" aria-hidden="true">
         <template id="home-posters">
           <picture>
-            <source media="(max-width: 900px)" srcset="assets/mobile/scene-dark.jpg">
-            <img class="hero__media poster poster--dark" src="assets/motion/v1/scene-dark.webp" width="2688" height="1520" alt="" fetchpriority="high">
+            <source media="(max-width: 900px)" srcset="/assets/mobile/scene-dark.jpg">
+            <img class="hero__media poster poster--dark" src="/assets/motion/v1/scene-dark.webp" width="2688" height="1520" alt="" fetchpriority="high">
           </picture>
           <picture>
-            <source media="(max-width: 900px)" srcset="assets/mobile/scene-lit.jpg">
-            <img class="hero__media poster poster--lit" src="assets/motion/v1/scene-lit.webp" width="2688" height="1520" alt="" decoding="async">
+            <source media="(max-width: 900px)" srcset="/assets/mobile/scene-lit.jpg">
+            <img class="hero__media poster poster--lit" src="/assets/motion/v1/scene-lit.webp" width="2688" height="1520" alt="" decoding="async">
           </picture>
         </template>
-        <noscript><img class="hero__media poster" src="assets/motion/v1/scene-lit.webp" alt=""></noscript>
+        <noscript><img class="hero__media poster" src="/assets/motion/v1/scene-lit.webp" alt=""></noscript>
         <video class="hero__media" id="intro" muted playsinline preload="auto" disablepictureinpicture></video>
         <video class="hero__media" id="loop" muted playsinline loop preload="metadata" disablepictureinpicture></video>
         <video class="hero__media" id="loop-next" muted playsinline loop preload="metadata" disablepictureinpicture></video>
-        <script>
+        <script data-landing-init>
           function prepareHomeMedia() {
             const posters = document.getElementById('home-posters');
             if (!posters) return;
             posters.replaceWith(posters.content);
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
               const width = matchMedia('(max-width: 900px)').matches ? 960 : 1600;
-              document.getElementById('intro').src = 'assets/motion/v1/intro-' + width + '.mp4';
+              document.getElementById('intro').src = '/assets/motion/v1/intro-' + width + '.mp4';
             }
           }
           if (!deskEntry) prepareHomeMedia();
@@ -82,7 +84,7 @@
       <div class="hero__ui">
         <header class="header reveal-item">
           <a class="brand" href="#home" aria-label="Babushka Exchange — главная">
-            <img src="assets/logo-headscarf.png" alt="" width="48" height="52">
+            <img src="/assets/logo-headscarf.png" alt="" width="48" height="52">
             <span>Babushka<br>Exchange</span>
           </a>
           <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню">
@@ -111,7 +113,7 @@
     <section class="exchange desk desk--generated" id="exchange" aria-labelledby="exchange-title" tabindex="-1" aria-hidden="true">
       <div class="desk__background" aria-hidden="true"></div>
       <div class="desk__header-slot"></div>
-      <script>
+      <script data-landing-init>
         if (deskEntry) document.querySelector('.desk__header-slot').append(document.querySelector('.hero .header'));
       </script>
       <div class="desk__board">
@@ -165,5 +167,6 @@
       <dialog class="bx-modal bx-locations" id="city-dialog" aria-labelledby="city-dialog-title"><button type="button" class="bx-modal__close" data-close-dialog aria-label="Закрыть выбор локации">×</button><h2 id="city-dialog-title">Выберите локацию</h2><p>Введите город и страну в любом порядке.</p><label class="sr-only" for="city-search">Поиск по городу или стране</label><input id="city-search" type="search" placeholder="Город или страна" autocomplete="off"><div class="bx-city-count" id="city-count" aria-live="polite"></div><div class="bx-city-list" id="city-results"></div><div id="city-empty" hidden><p>Такой локации пока нет в списке.</p><button type="button" class="desk__secondary" id="city-custom-request">Уточнить у менеджера</button></div></dialog>
     </section>
   </main>
+</div>
 </body>
 </html>

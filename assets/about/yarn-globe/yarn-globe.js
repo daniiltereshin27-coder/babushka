@@ -146,7 +146,7 @@ function init(stage,CITIES){
     e.preventDefault();target=null;vx=vy=0});
 
   // Карточка «Обмен в городе» со ссылкой в калькулятор.
-  const card=document.querySelector('[data-city-card]'), cardName=card?.querySelector('[data-city-name]');
+  const card=stage.closest('[data-landing]').querySelector('[data-city-card]'), cardName=card?.querySelector('[data-city-name]');
   const cardLabel=card?.querySelector('.city-card__label');
   function showCard(c){if(!card)return;const r=c.route;
     if(r){card.href='/?'+new URLSearchParams({src:r.src,dst:r.dst,city:r.city})+'#exchange';card.removeAttribute('target');card.removeAttribute('rel');
