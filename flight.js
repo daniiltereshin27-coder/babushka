@@ -29,6 +29,14 @@
   intro.addEventListener('timeupdate', () => {
     if (intro.currentTime >= REVEAL_AT) prepareFlight();
   });
+  // Give the intro and the background loop first use of the connection.
+  // Once the loop plays, buffer the three short clips so a click can start
+  // the nearest one in the same gesture, even on browsers with autoplay limits.
+  loop.addEventListener('playing', () => {
+    if (!useFlight() || reducedMotion.matches || navigator.connection?.saveData) return;
+    prepareFlight();
+    for (const {video} of variants) video.preload = 'auto';
+  }, {once:true});
   wideLayout.addEventListener('change', prepareFlight);
   landscapePhone.addEventListener('change', prepareFlight);
 
@@ -97,7 +105,7 @@
         variants.forEach(item => { item.video.hidden = item !== variant; });
 
         try {
-          video.currentTime = 0;
+          if (video.currentTime !== 0) video.currentTime = 0;
           video.addEventListener('ended', ended);
           video.addEventListener('error', failed);
           await playVideo(video, 900);
