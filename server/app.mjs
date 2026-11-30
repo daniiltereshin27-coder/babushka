@@ -171,7 +171,19 @@ createServer({requestTimeout:30000,headersTimeout:15000},async(req,res)=>{
     // Release-numbered media URLs change whenever their content changes.
     const mediaRelease = /^assets\/motion\/v[0-9]+\//.test(name);
     const headers={'Content-Type':types[extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':adminPage?'no-store':mediaRelease?'public, max-age=31536000, immutable':'no-cache'};
-    const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+    if (mediaRelease) {
+      headers.ETag = '"' + name + '-' + stat.size + '"';
+      headers['Last-Modified'] = stat.mtime.toUTCString();
+      const matches = req.headers['if-none-match']?.split(',').map(tag => tag.trim().replace(/^W\//, ''));
+      if (matches?.includes(headers.ETag) || matches?.includes('*')) {
+        res.writeHead(304, headers);
+        return res.end();
+      }
+    }
+    const ifRange = req.headers['if-range'];
+    const requestedRange = mediaRelease && ifRange && ifRange !== headers.ETag && ifRange !== headers['Last-Modified']
+      ? undefined : req.headers.range;
+    const range=requestedRange?.match(/^bytes=(\d+)-(\d*)$/);
     let start=0,end=stat.size-1;
     if(range){start=Number(range[1]);end=range[2]?Math.min(end,Number(range[2])):end;
       if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+stat.size});return res.end();}
