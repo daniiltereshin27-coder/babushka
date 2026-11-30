@@ -20,13 +20,15 @@
       video.preload = 'metadata';
       video.disablePictureInPicture = true;
       video.hidden = true;
-      video.src = `assets/desk-flight-${index + 1}.mp4?v=aligned`;
+      video.src = `assets/motion/v1/desk-flight-${index + 1}-1600.mp4`;
       layer.append(video);
       variants.push({at, video});
     }
     document.body.append(layer);
   }
-  prepareFlight();
+  intro.addEventListener('timeupdate', () => {
+    if (intro.currentTime >= REVEAL_AT) prepareFlight();
+  });
   wideLayout.addEventListener('change', prepareFlight);
   landscapePhone.addEventListener('change', prepareFlight);
 
@@ -42,20 +44,12 @@
     if (!useFlight() || reducedMotion.matches) return Promise.resolve(true);
     prepareFlight();
     const available = variants.filter(({video}) => !video.error);
-    let immediateVariant;
-    if (state === 'static') {
-      immediateVariant = available[0];
-    } else if (state === 'loop' && manualLoop) {
-      const time = activeLoop.currentTime;
-      immediateVariant = available.reduce((nearest, variant) => (
-        !nearest || Math.abs(variant.at - time) < Math.abs(nearest.at - time) ? variant : nearest
-      ), undefined);
-    }
-    if (!available.length || (state !== 'loop' && !immediateVariant)) return Promise.resolve(true);
+    if (!available.length || (state !== 'loop' && state !== 'static')) return Promise.resolve(true);
+    const phase = state === 'loop' ? activeLoop.currentTime : 0;
+    const nearest = available.reduce((a, b) => Math.abs(a.at - phase) <= Math.abs(b.at - phase) ? a : b);
 
     return new Promise(resolve => {
       let frame;
-      let deadline;
       let flightTimer;
       let done = false;
       let selected;
@@ -68,7 +62,6 @@
         if (done) return;
         done = true;
         cancelAnimationFrame(frame);
-        clearTimeout(deadline);
         clearTimeout(flightTimer);
         reducedMotion.removeEventListener('change', onMotionChange);
         wideLayout.removeEventListener('change', onLayoutChange);
@@ -97,7 +90,6 @@
       function onLayoutChange() { if (!useFlight()) failed(); }
 
       async function start(variant) {
-        clearTimeout(deadline);
         const video = selected = playingVideo = variant.video;
         window.bxExchangeOpen = true;
         hero.inert = true;
@@ -108,7 +100,7 @@
           video.currentTime = 0;
           video.addEventListener('ended', ended);
           video.addEventListener('error', failed);
-          await playVideo(video);
+          await playVideo(video, 900);
           if (done) return;
           layer.classList.add('is-visible');
           document.body.classList.add('bx-has-flight', 'bx-camera-moving');
@@ -119,33 +111,11 @@
         }
       }
 
-      function check() {
-        if (state !== 'loop' || reducedMotion.matches) {
-          failed();
-          return;
-        }
-        if (!document.hidden && !blending) {
-          const time = activeLoop.currentTime;
-          const variant = variants.find(({at, video}) => video.readyState >= 1 && !video.error && time >= at - .018 && time < at + .09);
-          if (variant) {
-            start(variant);
-            return;
-          }
-        }
-        frame = requestAnimationFrame(check);
-      }
-
       cancelCurrent = () => finish(false);
       reducedMotion.addEventListener('change', onMotionChange);
       wideLayout.addEventListener('change', onLayoutChange);
       landscapePhone.addEventListener('change', onLayoutChange);
-      if (immediateVariant) {
-        // Starting inside the CTA gesture also works when Safari blocks autoplay.
-        start(immediateVariant);
-      } else {
-        deadline = setTimeout(failed, 7500);
-        check();
-      }
+      start(nearest);
     });
   };
 

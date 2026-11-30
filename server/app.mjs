@@ -168,7 +168,9 @@ createServer({requestTimeout:30000,headersTimeout:15000},async(req,res)=>{
     const file=resolve(root,name);
     const stat=statSync(file,{throwIfNoEntry:false});
     if(!stat?.isFile())return json(404,{error:'Не найдено.'});
-    const headers={'Content-Type':types[extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':adminPage?'no-store':'no-cache'};
+    // Release-numbered media URLs change whenever their content changes.
+    const mediaRelease = /^assets\/motion\/v[0-9]+\//.test(name);
+    const headers={'Content-Type':types[extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':adminPage?'no-store':mediaRelease?'public, max-age=31536000, immutable':'no-cache'};
     const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
     let start=0,end=stat.size-1;
     if(range){start=Number(range[1]);end=range[2]?Math.min(end,Number(range[2])):end;

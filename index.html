@@ -7,7 +7,7 @@
   <meta name="description" content="Babushka Exchange — обмен криптовалюты в любой точке мира.">
   <title>Babushka Exchange — Бабушка обменяет</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo-headscarf.png">
-  <link rel="preload" as="image" href="assets/scene-dark.png" media="(min-width: 901px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/motion/v1/scene-dark.webp" media="(min-width: 901px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/mobile/scene-dark.jpg" media="(max-width: 900px)" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
   <script defer src="mobile-framing.js"></script>
 </head>
 <body>
-  <audio id="background-music" src="assets/background-music.mp3" autoplay loop controls preload="metadata" aria-label="Фоновая музыка"></audio>
+  <audio id="background-music" src="assets/motion/v1/music.mp3" loop controls preload="none" aria-label="Фоновая музыка"></audio>
   <button class="sound-toggle" type="button" aria-label="Выключить музыку" aria-pressed="true" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg>
   </button>
@@ -42,13 +42,16 @@
       <div class="hero__scene" aria-hidden="true">
         <picture>
           <source media="(max-width: 900px)" srcset="assets/mobile/scene-dark.jpg">
-          <img class="hero__media poster poster--dark" src="assets/scene-dark.png" width="2688" height="1520" alt="" fetchpriority="high">
+          <img class="hero__media poster poster--dark" src="assets/motion/v1/scene-dark.webp" width="2688" height="1520" alt="" fetchpriority="high">
         </picture>
         <picture>
           <source media="(max-width: 900px)" srcset="assets/mobile/scene-lit.jpg">
-          <img class="hero__media poster poster--lit" src="assets/scene-lit.png" width="2688" height="1520" alt="" decoding="async">
+          <img class="hero__media poster poster--lit" src="assets/motion/v1/scene-lit.webp" width="2688" height="1520" alt="" decoding="async">
         </picture>
-        <video class="hero__media" id="intro" muted playsinline preload="auto" disablepictureinpicture></video>
+        <video class="hero__media" id="intro" muted playsinline preload="auto" disablepictureinpicture>
+          <source src="assets/motion/v1/intro-960.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference) and (max-width: 900px)">
+          <source src="assets/motion/v1/intro-1600.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference) and (min-width: 901px)">
+        </video>
         <video class="hero__media" id="loop" muted playsinline loop preload="metadata" disablepictureinpicture></video>
         <video class="hero__media" id="loop-next" muted playsinline loop preload="metadata" disablepictureinpicture></video>
       </div>

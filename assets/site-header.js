@@ -33,7 +33,7 @@ try {
 let wantsMusic = readMusicPreference();
 let musicPending = false;
 let musicHasStarted = false;
-// JS owns playback; the HTML autoplay attribute is retained for no-JS mode.
+// Request audio after the first scene is ready; user gestures can start it earlier.
 music.autoplay = false;
 music.volume = MUSIC_VOLUME;
 music.muted = false;
@@ -94,7 +94,11 @@ music.addEventListener('playing', () => {
   if (!wantsMusic || document.hidden) music.pause();
 });
 updateSoundButton();
-startMusic();
+const musicStartup = setTimeout(startMusic, 10000);
+document.addEventListener('bx:scene-ready', () => {
+  clearTimeout(musicStartup);
+  startMusic();
+}, {once:true});
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');

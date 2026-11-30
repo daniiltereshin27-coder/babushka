@@ -6,12 +6,11 @@ const SWAP_BEFORE_END = 0.12;
 const INTRO_TIMEOUT = 6500;
 const VIDEO_TIMEOUT = 3500;
 const LOOP_CROSSFADE_MS = 300;
-// Optional desktop assets described in docs/README-before-migration.md.
-const USE_OPTIMIZED_ASSETS = false;
-const mobileVideo = mobileHeader.matches;
+const sceneWidth = mobileHeader.matches ? 960 : 1600;
+const loopSource = `assets/motion/v1/loop-${sceneWidth}.mp4`;
 
-function sceneVideo(name) {
-  return `assets/${mobileVideo ? 'mobile/' : ''}${name}.mp4`;
+function prepareLoop() {
+  if (!loop.hasAttribute('src')) loop.src = loopSource;
 }
 
 const hero = document.querySelector('.hero');
@@ -21,7 +20,6 @@ const loopNext = document.querySelector('#loop-next');
 const videoRetry = document.querySelector('.video-retry');
 const loopVideos = [loop, loopNext];
 let activeLoop = loop;
-let manualLoop = false;
 let crossfadeEnabled = true;
 let blending = false;
 let blendTimer;
@@ -36,6 +34,7 @@ let run = 0;
 function setState(next) {
   state = next;
   hero.dataset.state = next;
+  if (next === 'intro' || next === 'static') document.dispatchEvent(new Event('bx:scene-ready'));
 }
 function reveal(instant = false) {
   if (instant) hero.classList.add('is-instant');
@@ -48,7 +47,7 @@ function clearTimers() {
   cancelAnimationFrame(loopFrame);
 }
 function updateVideoRetry() {
-  videoRetry.hidden = state !== 'static' || reducedMotion.matches || !loop.hasAttribute('src') || Boolean(loop.error);
+  videoRetry.hidden = state !== 'static' || reducedMotion.matches || Boolean(loop.error);
 }
 function staticScene() {
   run++;
@@ -100,12 +99,12 @@ async function startLoop(manual = false) {
   const currentRun = run;
   clearTimeout(stallTimer);
   try {
+    prepareLoop();
     if (loop.error) throw new Error('Loop unavailable');
     loop.currentTime = 0;
     await playVideo(loop);
     if (currentRun !== run) { loop.pause(); return; }
     activeLoop = loop;
-    manualLoop = manual;
     if (manual) crossfadeEnabled = false;
     if (crossfadeEnabled && !loopNext.hasAttribute('src')) loopNext.src = loop.src;
     // No opacity transition: both layers retain their last decoded frame.
@@ -223,7 +222,8 @@ if ('IntersectionObserver' in window) {
 }
 reducedMotion.addEventListener('change', event => {
   if (event.matches) staticScene();
-  else if (!intro.hasAttribute('src')) {
+  else if (state === 'static') {
+    intro.load();
     setState('loading');
     boot();
   } else updateVideoRetry();
@@ -234,6 +234,7 @@ intro.addEventListener('error', () => {
 });
 intro.addEventListener('timeupdate', () => {
   if (state !== 'intro') return;
+  if (intro.currentTime >= 1) prepareLoop();
   if (intro.currentTime >= REVEAL_AT) reveal();
   if (Number.isFinite(intro.duration) && intro.currentTime >= intro.duration - SWAP_BEFORE_END) startLoop();
 });
@@ -256,17 +257,6 @@ function boot() {
   clearTimeout(window.bxBootGuard);
   if (reducedMotion.matches) { staticScene(); return; }
   for (const video of [intro, ...loopVideos]) video.muted = true;
-  if (USE_OPTIMIZED_ASSETS) {
-    document.querySelector('.poster--lit').src = 'assets/opt/scene-lit.webp';
-  }
-  if (USE_OPTIMIZED_ASSETS && !mobileVideo) {
-    const width = window.innerWidth < 1280 || navigator.connection?.saveData ? 1280 : 1920;
-    intro.src = `assets/opt/intro-${width}.mp4`;
-    loop.src = `assets/opt/loop-${width}.mp4`;
-  } else {
-    intro.src = sceneVideo('intro');
-    loop.src = sceneVideo('loop');
-  }
   startIntro();
 }
 boot();

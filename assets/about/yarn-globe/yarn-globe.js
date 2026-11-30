@@ -2,11 +2,6 @@
 import * as THREE from './three.module.min.js';
 
 const GLOBE = new URL('./', import.meta.url);
-const LAND_URL = new URL('../land.json', GLOBE);
-const STITCH_URL = new URL('stitch.png', GLOBE);
-const YARN_URL = new URL('yarn.jpeg', GLOBE);
-const DENSITY = 110;
-
 // Координаты городов из справочника локаций (название до запятой).
 const COORDS = {
   'Москва':[55.7558,37.6173],'Санкт-Петербург':[59.9343,30.3351],'Дубай':[25.2048,55.2708],'Абу-Даби':[24.4539,54.3773],
@@ -47,43 +42,6 @@ async function loadCities(){
       if(!city.route)city.route=r;byCity.set(name,city)}
   }catch{/* без направлений глобус остаётся витриной */}
   return [...byCity.values()];
-}
-
-/* ---------- вязаная текстура ---------- */
-function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function loadImg(s){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s})}
-function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function landMask(geoms,LW,LH){
-  const c=canvas(LW,LH),g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,LW,LH);g.fillStyle='#fff';
-  const X=l=>(l+180)/360*LW, Y=l=>(90-l)/180*LH;
-  for(const gm of geoms){if(!gm||(gm.type!=='Polygon'&&gm.type!=='MultiPolygon'))continue;
-    const polys=gm.type==='Polygon'?[gm.coordinates]:gm.coordinates;
-    for(const poly of polys){g.beginPath();for(const ring of poly){ring.forEach(([lo,la],i)=>i?g.lineTo(X(lo),Y(la)):g.moveTo(X(lo),Y(la)));g.closePath()}g.fill('evenodd')}}
-  return g.getImageData(0,0,LW,LH).data;
-}
-function kindOf(lon,lat){if(lat<-60)return 2;if(lon>-75&&lon<-10&&lat>59)return 2;if(lon<-30&&lat>12)return 2;if(lon>-25&&lon<45&&lat>36)return 2;return 1}
-const COL={0:[40,78,186],1:[245,180,0],2:[239,227,200]};
-function tint(img,rgb,k){const c=canvas(img.width,img.height),g=c.getContext('2d');g.drawImage(img,0,0);
-  g.globalCompositeOperation='multiply';g.fillStyle='rgb('+rgb.map(v=>Math.min(255,Math.round(v*k))).join(',')+')';g.fillRect(0,0,c.width,c.height);
-  g.globalCompositeOperation='destination-in';g.drawImage(img,0,0);return c}
-const MW=2048,MH=1024;
-function knit(mask,stitch,W,H,cols0){
-  const rows=Math.round(cols0*0.58), rnd=rng(7);
-  const land=(lon,lat)=>{const x=Math.min(MW-1,Math.max(0,Math.floor((lon+180)/360*MW))),y=Math.min(MH-1,Math.max(0,Math.floor((90-lat)/180*MH)));return mask[(y*MW+x)*4]>127};
-  const LEV=[.86,.93,1,1.06];const spr={};for(const k of [0,1,2])spr[k]=LEV.map(l=>tint(stitch,COL[k],l));
-  const color=canvas(W,H),cg=color.getContext('2d'),bump=canvas(W,H),bg=bump.getContext('2d');
-  bg.fillStyle='#161616';bg.fillRect(0,0,W,H);
-  const ch=H/rows, cells=[];
-  for(let r=rows-1;r>=0;r--){const lat=90-(r+.5)*180/rows, cols=Math.max(6,Math.round(cols0*Math.cos(lat*Math.PI/180))), cw=W/cols;
-    for(let c=0;c<cols;c++){const lon=-180+(c+.5)*360/cols;let hit=0;
-      for(const dx of[-.3,0,.3])for(const dy of[-.3,0,.3])hit+=land(lon+dx*360/cols,lat+dy*180/rows);
-      let k=hit>=4?kindOf(lon,lat):0;if(lat<-70)k=2;cells.push({r,c,cw,k});
-      cg.fillStyle='rgb('+COL[k].map(v=>Math.round(v*.33)).join(',')+')';cg.fillRect(c*cw-1,r*ch-1,cw+2,ch+2)}}
-  for(const {r,c,cw,k} of cells){const sw=cw*1.12, sh=ch*1.8, x=(c+.5)*cw, yb=(r+1)*ch+ch*.12, a=(rnd()-.5)*.1, s=spr[k][Math.floor(rnd()*LEV.length)];
-    const offs=[0];if(x-sw/2<0)offs.push(W);if(x+sw/2>W)offs.push(-W);
-    for(const off of offs)for(const [g,img] of [[cg,s],[bg,stitch]]){g.setTransform(1,0,0,1,x+off,yb);g.rotate(a);g.drawImage(img,-sw/2,-sh,sw,sh)}}
-  cg.setTransform(1,0,0,1,0,0);bg.setTransform(1,0,0,1,0,0);
-  return {color,bump};
 }
 
 function init(stage,CITIES){
@@ -139,18 +97,28 @@ function init(stage,CITIES){
   const labels=CITIES.map(c=>{const d=document.createElement('div');d.className='yarn-label';d.textContent=c.n;stage.append(d);return d});
   let hover=-1, focusIdx=-1; const flash={};
 
-  Promise.all([loadImg(STITCH_URL.href),loadImg(YARN_URL.href),fetch(LAND_URL).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})]).then(async([stitch,yarn,land])=>{
-    yarnTex=new THREE.Texture(yarn);yarnTex.needsUpdate=true;yarnTex.colorSpace=THREE.SRGBColorSpace;yarnTex.wrapS=THREE.RepeatWrapping;
-    PAIRS.forEach(([a,b],i)=>makeArc(a,b,i));
-    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
-    const geoms=Array.isArray(land)?land:(land.features?land.features.map(f=>f.geometry):[land]);
-    const small=innerWidth<768, W=small?2048:4096, H=W/2;
-    const {color,bump}=knit(landMask(geoms,MW,MH),stitch,W,H,small?Math.min(DENSITY,96):DENSITY);
-    const map=new THREE.CanvasTexture(color);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=renderer.capabilities.getMaxAnisotropy();
-    const bm=new THREE.CanvasTexture(bump);bm.anisotropy=map.anisotropy;
-    globeMat.map=map;globeMat.bumpMap=bm;globeMat.needsUpdate=true;loader.remove();
-    requestAnimationFrame(()=>renderer.domElement.classList.add('is-ready'));
-  }).catch(()=>fail('Не удалось загрузить глобус.'));
+  const textureSize = innerWidth < 768 ? 'small' : 'wide';
+  const loader3D = new THREE.TextureLoader();
+  Promise.all([
+    loader3D.loadAsync(`/assets/motion/v1/${textureSize}-color.webp`),
+    loader3D.loadAsync(`/assets/motion/v1/${textureSize}-bump.webp`),
+    loader3D.loadAsync(new URL('yarn.jpeg', GLOBE).href),
+  ]).then(([map, bump, yarn]) => {
+    yarnTex = yarn;
+    yarnTex.colorSpace = THREE.SRGBColorSpace;
+    yarnTex.wrapS = THREE.RepeatWrapping;
+    PAIRS.forEach(([a,b],i) => makeArc(a,b,i));
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = bump.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    globeMat.map = map;
+    globeMat.bumpMap = bump;
+    globeMat.needsUpdate = true;
+    loader.remove();
+    requestAnimationFrame(() => {
+      renderer.domElement.classList.add('is-ready');
+      document.dispatchEvent(new Event('bx:scene-ready'));
+    });
+  }).catch(() => fail('Не удалось загрузить глобус.'));
 
   // Стартовый ракурс — на центральный город.
   const start=CITIES[HUB]||{lat:35,lon:40};
@@ -205,7 +173,7 @@ function init(stage,CITIES){
   new ResizeObserver(resize).observe(stage);resize();
   const tmp=new THREE.Vector3(),camDir=new THREE.Vector3();
   renderer.setAnimationLoop(()=>{
-    if(!visible||document.hidden)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+    if(!visible||document.hidden||!yarnTex)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
     if(target){rotY+=(target.y-rotY)*Math.min(1,dt*3.2);rotX+=(target.x-rotX)*Math.min(1,dt*3.2);if(Math.abs(target.y-rotY)<.002&&Math.abs(target.x-rotX)<.002)target=null}
     else if(!drag){rotY+=vy;rotX=Math.max(-.9,Math.min(.9,rotX+vx));vy*=.94;vx*=.94;if(spin&&t>=resumeAt)rotY+=dt*.12}
     world.rotation.set(rotX,rotY,0,'XYZ');
@@ -215,10 +183,10 @@ function init(stage,CITIES){
     world.updateMatrixWorld();
     cnv.style.cursor=drag?'grabbing':hover>=0?'pointer':'grab';
     const w=stage.clientWidth,h=stage.clientHeight;camDir.copy(camera.position).normalize();
-    CITIES.forEach((c,i)=>{c.head.getWorldPosition(tmp);const front=tmp.clone().normalize().dot(camDir)>.25;
+    CITIES.forEach((c,i)=>{tmp.setFromMatrixPosition(c.head.matrixWorld);const front=tmp.dot(camDir)>.25*tmp.length();
       // Подпись видна только у выбранного города, под курсором и на секунду, когда к городу дотянулась нить.
       const active=i===focusIdx||i===hover, on=front&&(active||Boolean(flash[i]&&t-flash[i]<1.8));tmp.project(camera);
-      labels[i].style.transform='translate('+((tmp.x*.5+.5)*w)+'px,'+((-tmp.y*.5+.5)*h)+'px) translate(-50%,-150%)';
+      if(on || labels[i].classList.contains('on')) labels[i].style.transform='translate('+((tmp.x*.5+.5)*w)+'px,'+((-tmp.y*.5+.5)*h)+'px) translate(-50%,-150%)';
       labels[i].classList.toggle('on',on);labels[i].classList.toggle('is-active',active)});
     renderer.render(scene,camera);
   });

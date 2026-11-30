@@ -95,6 +95,7 @@
     }
   });
 
+  let opening = false;
   function renderChoices(){
     for(const [side,select,order] of [['send',from,sendOrder],['receive',to,receiveOrder]]){
       const filter=document.querySelector('#'+side+'-type').value;
@@ -133,7 +134,8 @@
             const icon=document.createElement('span');
             icon.className='desk__coin desk__coin--atelier is-'+category(c);
             const img=document.createElement('img');
-            img.src=iconFor(key);
+            if (window.bxExchangeOpen || opening) img.src=iconFor(key);
+            else img.dataset.iconSrc=iconFor(key);
             img.alt='';img.width=96;img.height=96;img.decoding='async';
             icon.append(img);
             const label=document.createElement('span');label.textContent=c.crypto||c.kind?c.label:c.symbol;
@@ -421,11 +423,14 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
   dialog.addEventListener('close',()=>{clearTimeout(submissionTimer);submitting=false;pendingRequest=null;requestToken=null;for(const field of requestForm.querySelectorAll('input')) field.disabled=false;requestForm.reset();});
   [dialog,cityDialog,picker].forEach(modal=>{modal.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});});
   let previousFocus;
-  let opening=false;
   async function open(skipFlight = false) {
     if(window.bxExchangeOpen || opening)return;
     opening=true;
     previousFocus=document.activeElement;
+    for (const icon of section.querySelectorAll('img[data-icon-src]')) {
+      icon.src = icon.dataset.iconSrc;
+      delete icon.dataset.iconSrc;
+    }
     const arrived=skipFlight || await window.playDeskFlight();
     opening=false;
     if(!arrived)return;
