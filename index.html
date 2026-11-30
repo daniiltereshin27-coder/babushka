@@ -17,7 +17,7 @@
     scenePoster.rel = 'preload';
     scenePoster.as = 'image';
     scenePoster.fetchPriority = 'high';
-    scenePoster.href = deskEntry ? 'assets/desk-final.jpg' :
+    scenePoster.href = deskEntry ? 'assets/motion/v1/desk-final.webp' :
       matchMedia('(max-width: 900px)').matches ? 'assets/mobile/scene-dark.jpg' : 'assets/motion/v1/scene-dark.webp';
     document.head.append(scenePoster);
   </script>
@@ -111,6 +111,9 @@
     <section class="exchange desk desk--generated" id="exchange" aria-labelledby="exchange-title" tabindex="-1" aria-hidden="true">
       <div class="desk__background" aria-hidden="true"></div>
       <div class="desk__header-slot"></div>
+      <script>
+        if (deskEntry) document.querySelector('.desk__header-slot').append(document.querySelector('.hero .header'));
+      </script>
       <div class="desk__board">
         <div class="desk__heading"><span class="desk__eyebrow">Всё по-домашнему. Всё по делу.</span><h2 id="exchange-title">Давайте посчитаем</h2></div>
         <form id="exchange-form" novalidate>

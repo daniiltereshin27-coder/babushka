@@ -1,8 +1,8 @@
 'use strict';
 (() => {
   const $=selector=>document.querySelector(selector);
-  const section=$('#exchange'),heroSection=$('.hero'),sharedHeader=heroSection.querySelector('.header');
-  const headerHome=sharedHeader.parentElement,headerSlot=$('.desk__header-slot');
+  const section=$('#exchange'),heroSection=$('.hero'),sharedHeader=$('header.header');
+  const headerHome=heroSection.querySelector('.hero__ui'),headerSlot=$('.desk__header-slot');
   const form=$('#exchange-form'),from=$('#send-currency'),to=$('#receive-currency');
   const amount=$('#send-amount'),result=$('#receive-amount'),method=$('#receive-method'),city=$('#receive-city');
   const dialog=$('#quote-dialog'),cityDialog=$('#city-dialog'),error=$('#amount-error');
@@ -460,7 +460,7 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
   function showDesk() {
     if (section.classList.contains('is-open')) return;
     closeMenu();
-    headerSlot.append(sharedHeader);
+    if (sharedHeader.parentElement !== headerSlot) headerSlot.append(sharedHeader);
     window.bxExchangeOpen = true;
     syncPlayback();
     heroSection.inert = true;
