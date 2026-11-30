@@ -335,6 +335,7 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
   }
   async function openRequest(mode='exchange'){
     if(mode==='exchange'&&!await update())return;
+    dialog.setAttribute('aria-labelledby', 'quote-title');
     pendingRequest = null;
     requestToken = window.BXServer ? crypto.randomUUID() : null; needsConfirmation = false;
     requestMode=mode;requestSnapshot={...lastQuote};clearTimeout(submissionTimer);submitting=false;
@@ -417,47 +418,159 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
     aml:{title:'Условия AML/KYC',paragraphs:['Проверки AML и KYC выполняет менеджер вручную. Условия сделки и необходимые сведения обсуждаются в личном чате Telegram.','Полную редакцию AML/KYC-политики и окончательные формулировки согласий предоставит заказчик.']}
   };
   let documentOpener;
-  document.querySelectorAll('[data-document]').forEach(b=>b.onclick=()=>{documentOpener=b;const doc=documents[b.dataset.document];$('#document-title').textContent=doc.title;$('#document-body').replaceChildren(...doc.paragraphs.map(text=>{const p=document.createElement('p');p.textContent=text;return p;}));$('#request-content').hidden=true;$('#request-document').hidden=false;dialog.scrollTop=0;$('#document-back').focus();});
-  $('#document-back').onclick=()=>{$('#request-document').hidden=true;$('#request-content').hidden=false;documentOpener?.focus();};
+  function showDocument(key, opener) {
+    documentOpener = opener;
+    const doc = documents[key];
+    $('#document-title').textContent = doc.title;
+    $('#document-body').replaceChildren(...doc.paragraphs.map(text => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      return p;
+    }));
+    $('#request-content').hidden = true;
+    $('#request-success').hidden = true;
+    $('#request-document').hidden = false;
+    $('#document-back').hidden = !opener;
+    dialog.setAttribute('aria-labelledby', 'document-title');
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    $('#request-document').focus({preventScroll:true});
+  }
+  document.querySelectorAll('[data-document]').forEach(button => {
+    button.onclick = () => showDocument(button.dataset.document, button);
+  });
+  $('#document-back').onclick = () => {
+    $('#request-document').hidden = true;
+    $('#request-content').hidden = false;
+    dialog.setAttribute('aria-labelledby', 'quote-title');
+    documentOpener?.focus();
+  };
   document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   dialog.addEventListener('close',()=>{clearTimeout(submissionTimer);submitting=false;pendingRequest=null;requestToken=null;for(const field of requestForm.querySelectorAll('input')) field.disabled=false;requestForm.reset();});
   [dialog,cityDialog,picker].forEach(modal=>{modal.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();}});});
   let previousFocus;
-  async function open(skipFlight = false) {
-    if(window.bxExchangeOpen || opening)return;
-    opening=true;
-    previousFocus=document.activeElement;
-    for (const icon of section.querySelectorAll('img[data-icon-src]')) {
-      icon.src = icon.dataset.iconSrc;
-      delete icon.dataset.iconSrc;
-    }
-    const arrived=skipFlight || await window.playDeskFlight();
-    opening=false;
-    if(!arrived)return;
-    closeMenu();headerSlot.append(sharedHeader);
-    window.bxExchangeOpen=true;syncPlayback();
-    heroSection.inert=true;section.inert=false;
-    section.setAttribute('aria-hidden','false');section.classList.add('is-open');
-    document.body.classList.add('bx-at-desk');document.body.style.overflow='hidden';
+  let routedDialog = '';
+  let routeVersion = 0;
+
+  function navigate(hash) {
+    if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
+    return applyRoute(false);
+  }
+
+  function showDesk() {
+    if (section.classList.contains('is-open')) return;
+    closeMenu();
+    headerSlot.append(sharedHeader);
+    window.bxExchangeOpen = true;
+    syncPlayback();
+    heroSection.inert = true;
+    section.inert = false;
+    section.setAttribute('aria-hidden', 'false');
+    section.classList.toggle('desk--direct', !document.body.classList.contains('bx-has-flight'));
+    section.classList.add('is-open');
+    section.scrollTop = 0;
+    document.body.classList.add('bx-at-desk');
+    document.body.style.overflow = 'hidden';
     section.focus({preventScroll:true});
-    history.replaceState(null,'','#exchange');resetCountdown();
+    resetCountdown();
+    if (document.documentElement.classList.contains('desk-entry')) {
+      document.dispatchEvent(new Event('bx:scene-ready'));
+    }
   }
-  function close() {
-    if(!window.bxExchangeOpen)return;
-    if(dialog.open)dialog.close();if(cityDialog.open)cityDialog.close();if(picker.open)picker.close();
-    closeMenu();headerHome.prepend(sharedHeader);
-    window.hideDeskFlight?.();
-    section.classList.remove('is-open');section.inert=true;section.setAttribute('aria-hidden','true');heroSection.inert=false;
-    window.bxExchangeOpen=false;document.body.classList.remove('bx-at-desk');document.body.style.overflow='';syncPlayback();
-    history.replaceState(null,'',location.pathname+location.search);
-    (previousFocus?.isConnected?previousFocus:document.querySelector('#exchange-button')).focus({preventScroll:true});
+
+  async function showHome(version) {
+    const direct = document.documentElement.classList.contains('desk-entry');
+    if (direct) {
+      prepareHomeMedia();
+      const poster = heroSection.querySelector(reducedMotion.matches ? '.poster--lit' : '.poster--dark');
+      try { await poster.decode(); } catch { /* The video can still provide the first frame. */ }
+      if (version !== routeVersion) return;
+      document.documentElement.classList.remove('desk-entry');
+    }
+    closeMenu();
+    if (section.classList.contains('is-open')) {
+      headerHome.prepend(sharedHeader);
+      window.hideDeskFlight();
+      section.classList.remove('is-open');
+      section.inert = true;
+      section.setAttribute('aria-hidden', 'true');
+      heroSection.inert = false;
+      document.body.classList.remove('bx-at-desk');
+      document.body.style.overflow = '';
+      window.bxExchangeOpen = false;
+      const focusTarget = previousFocus?.closest('.hero') ? previousFocus : sharedHeader.querySelector('.brand');
+      focusTarget.focus({preventScroll:true});
+    }
+    if (direct) boot();
+    else syncPlayback();
   }
-  section.inert=true;window.openExchangeScene=open;
-  document.querySelectorAll('a[href="#exchange"]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();open();}));
-  sharedHeader.querySelector('.brand').addEventListener('click',e=>{
-    if(window.bxExchangeOpen){e.preventDefault();close();}
+
+  async function applyRoute(animate) {
+    const version = ++routeVersion;
+    const hash = animate ? '#exchange' : location.hash;
+    if (opening) {
+      window.hideDeskFlight();
+      opening = false;
+    }
+    if (routedDialog !== hash) {
+      routedDialog = '';
+      if (dialog.open) dialog.close();
+    }
+    if (!deskHashes.has(hash)) {
+      if (cityDialog.open) cityDialog.close();
+      if (picker.open) picker.close();
+      return showHome(version);
+    }
+    if (!section.classList.contains('is-open')) {
+      previousFocus = document.activeElement;
+      for (const icon of section.querySelectorAll('img[data-icon-src]')) {
+        icon.src = icon.dataset.iconSrc;
+        delete icon.dataset.iconSrc;
+      }
+      if (animate) {
+        opening = true;
+        const arrived = await window.playDeskFlight();
+        if (version !== routeVersion) return;
+        opening = false;
+        if (!arrived) return;
+        history.pushState(null, '', '#exchange');
+      }
+      showDesk();
+    }
+    if (!dialog.open && hash === '#rules') {
+      routedDialog = hash;
+      showDocument('rules', null);
+    } else if (!dialog.open && hash === '#contacts') {
+      routedDialog = hash;
+      openRequest('feedback');
+    }
+  }
+
+  function openFromLink(event) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (opening) return;
+    const link = event.currentTarget;
+    if (link.id === 'exchange-button' && !deskHashes.has(location.hash)) {
+      applyRoute(true);
+    } else navigate(link.hash);
+  }
+
+  section.inert = true;
+  document.querySelectorAll('a[href="#exchange"],a[href="#rules"],a[href="#contacts"],.header a[href="#home"]')
+    .forEach(link => link.addEventListener('click', openFromLink));
+  window.openExchangeScene = () => navigate('#exchange');
+  window.addEventListener('hashchange', () => applyRoute(false));
+  window.addEventListener('pageshow', event => { if (event.persisted) applyRoute(false); });
+  dialog.addEventListener('close', () => {
+    if (routedDialog && location.hash === routedDialog && !dialog.open) {
+      routedDialog = '';
+      history.replaceState(null, '', '#exchange');
+    }
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.bxExchangeOpen&&!dialog.open&&!cityDialog.open&&!picker.open)close();});
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && section.classList.contains('is-open') && !dialog.open && !cityDialog.open && !picker.open) navigate('#home');
+  });
   // Escape closing the dialog must not also close the scene in the same event.
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
   if(window.BXServer){
@@ -490,5 +603,5 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
     window.addEventListener('focus',()=>{if(window.bxExchangeOpen)update();});
   }
   update();
-  if(location.hash==='#exchange')open(true);
+  if (deskEntry || deskHashes.has(location.hash)) applyRoute(false);
 })();

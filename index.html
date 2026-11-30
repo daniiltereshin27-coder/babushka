@@ -7,15 +7,26 @@
   <meta name="description" content="Babushka Exchange — обмен криптовалюты в любой точке мира.">
   <title>Babushka Exchange — Бабушка обменяет</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo-headscarf.png">
-  <link rel="preload" as="image" href="assets/motion/v1/scene-dark.webp" media="(min-width: 901px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/mobile/scene-dark.jpg" media="(max-width: 900px)" fetchpriority="high">
+  <script>
+    // Select the scene before the first paint, including links with a city query.
+    const deskHashes = new Set(['#exchange', '#rules', '#contacts']);
+    const deskEntry = deskHashes.has(location.hash);
+    document.documentElement.classList.add('js');
+    document.documentElement.classList.toggle('desk-entry', deskEntry);
+    const scenePoster = document.createElement('link');
+    scenePoster.rel = 'preload';
+    scenePoster.as = 'image';
+    scenePoster.fetchPriority = 'high';
+    scenePoster.href = deskEntry ? 'assets/desk-final.jpg' :
+      matchMedia('(max-width: 900px)').matches ? 'assets/mobile/scene-dark.jpg' : 'assets/motion/v1/scene-dark.webp';
+    document.head.append(scenePoster);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/site-header.css">
   <link rel="stylesheet" href="styles.css?v=20261118-r2">
   <script>
-    document.documentElement.classList.add('js');
     window.bxBootGuard = setTimeout(function () {
       if (!window.bxReady) document.documentElement.classList.remove('js');
     }, 6500);
@@ -40,20 +51,32 @@
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title" data-state="loading">
       <div class="hero__scene" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 900px)" srcset="assets/mobile/scene-dark.jpg">
-          <img class="hero__media poster poster--dark" src="assets/motion/v1/scene-dark.webp" width="2688" height="1520" alt="" fetchpriority="high">
-        </picture>
-        <picture>
-          <source media="(max-width: 900px)" srcset="assets/mobile/scene-lit.jpg">
-          <img class="hero__media poster poster--lit" src="assets/motion/v1/scene-lit.webp" width="2688" height="1520" alt="" decoding="async">
-        </picture>
-        <video class="hero__media" id="intro" muted playsinline preload="auto" disablepictureinpicture>
-          <source src="assets/motion/v1/intro-960.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference) and (max-width: 900px)">
-          <source src="assets/motion/v1/intro-1600.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference) and (min-width: 901px)">
-        </video>
+        <template id="home-posters">
+          <picture>
+            <source media="(max-width: 900px)" srcset="assets/mobile/scene-dark.jpg">
+            <img class="hero__media poster poster--dark" src="assets/motion/v1/scene-dark.webp" width="2688" height="1520" alt="" fetchpriority="high">
+          </picture>
+          <picture>
+            <source media="(max-width: 900px)" srcset="assets/mobile/scene-lit.jpg">
+            <img class="hero__media poster poster--lit" src="assets/motion/v1/scene-lit.webp" width="2688" height="1520" alt="" decoding="async">
+          </picture>
+        </template>
+        <noscript><img class="hero__media poster" src="assets/motion/v1/scene-lit.webp" alt=""></noscript>
+        <video class="hero__media" id="intro" muted playsinline preload="auto" disablepictureinpicture></video>
         <video class="hero__media" id="loop" muted playsinline loop preload="metadata" disablepictureinpicture></video>
         <video class="hero__media" id="loop-next" muted playsinline loop preload="metadata" disablepictureinpicture></video>
+        <script>
+          function prepareHomeMedia() {
+            const posters = document.getElementById('home-posters');
+            if (!posters) return;
+            posters.replaceWith(posters.content);
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              const width = matchMedia('(max-width: 900px)').matches ? 960 : 1600;
+              document.getElementById('intro').src = 'assets/motion/v1/intro-' + width + '.mp4';
+            }
+          }
+          if (!deskEntry) prepareHomeMedia();
+        </script>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__ui">
@@ -68,7 +91,7 @@
           <nav class="navigation" id="navigation" aria-label="Основная навигация">
             <a href="#exchange">Обмен</a>
             <a href="/about/">О нас</a>
-            <a href="#partners">Партнёры</a>
+            <span aria-disabled="true">Партнёры</span>
             <a href="#rules">Правила</a>
             <a href="#contacts">Контакты</a>
             <a class="header-telegram" href="https://t.me/baulsk" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13"/></svg></a>

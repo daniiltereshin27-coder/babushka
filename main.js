@@ -204,15 +204,6 @@ function syncPlayback() {
   }
 }
 
-function onExchangeClick(event) {
-  event.preventDefault();
-  // Respect manual mute until reload, which resets wantsMusic to true.
-  startMusic();
-  updateSoundButton();
-  window.openExchangeScene?.();
-}
-document.querySelector('#exchange-button').addEventListener('click', onExchangeClick);
-
 document.addEventListener('visibilitychange', syncPlayback);
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(entries => {
@@ -221,8 +212,10 @@ if ('IntersectionObserver' in window) {
   }, { threshold: [0, 0.001] }).observe(hero);
 }
 reducedMotion.addEventListener('change', event => {
+  if (document.documentElement.classList.contains('desk-entry')) return;
   if (event.matches) staticScene();
   else if (state === 'static') {
+    if (!intro.src) intro.src = `assets/motion/v1/intro-${sceneWidth}.mp4`;
     intro.load();
     setState('loading');
     boot();
@@ -259,4 +252,7 @@ function boot() {
   for (const video of [intro, ...loopVideos]) video.muted = true;
   startIntro();
 }
-boot();
+if (deskEntry) {
+  window.bxReady = true;
+  clearTimeout(window.bxBootGuard);
+} else boot();
