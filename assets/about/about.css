@@ -18,7 +18,6 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:400;text-wrap:balance;margin:0}
 .accent{color:var(--about-gold)}
 p{margin:0}
 .kicker{font:600 13px/1.2 Golos,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:12px}
-.kicker::before{content:"";width:34px;height:2px;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 10px)}
 
 /* ---------- кнопки ---------- */
 /* обе кнопки одной ширины — по более длинной */
@@ -90,7 +89,6 @@ p{margin:0}
 .label-tag__hole{position:absolute;top:22px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#151210;box-shadow:inset 0 2px 3px #000}
 .label-tag__hole::before{content:"";position:absolute;bottom:9px;left:8px;width:2px;height:90px;background:linear-gradient(#f5b40000,#f5b400);transform-origin:bottom;transform:rotate(8deg)}
 .label-tag .kicker{justify-content:center;color:#b07a00;margin-top:18px}
-.label-tag .kicker::before{background:repeating-linear-gradient(90deg,#b07a00 0 6px,transparent 6px 10px)}
 .label-tag h2 .accent{color:#b07a00}
 .label-tag p:not(.kicker){margin:18px auto 0;max-width:52ch;color:#3a4566;font-size:clamp(16px,1.2vw,18px);line-height:1.6}
 .label-tag .actions{justify-content:center}

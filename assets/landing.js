@@ -33,10 +33,14 @@
       link.href = style.link.getAttribute('href');
       link.media = 'not all';
       style.link = link;
-      const loaded = new Promise(resolve => { link.onload = link.onerror = resolve; });
+      const local = new URL(link.href).origin === location.origin;
+      const loaded = local && new Promise((resolve,reject) => {
+        link.onload = resolve;
+        link.onerror = () => reject(Error('Landing stylesheet unavailable'));
+      });
       document.head.append(link);
       // The system font can render the page while the web font downloads.
-      if (new URL(link.href).origin === location.origin) return loaded;
+      return loaded;
     }));
     return view;
   }
@@ -78,8 +82,10 @@
       current.overflow = document.body.style.overflow;
       current.deskEntry = document.documentElement.classList.contains('desk-entry');
       if (!fromHistory) history.pushState(null, '', url);
-      current.styles.forEach(({link}) => { link.disabled = true; });
-      next.styles.forEach(({link,media}) => { link.media = media; link.disabled = false; });
+      // Keep both sets loaded. Re-enabling a disabled link can fetch it again
+      // and leave the incoming view without its CSS for a frame.
+      current.styles.forEach(({link}) => { link.media = 'not all'; });
+      next.styles.forEach(({link,media}) => { link.media = media; });
       current.root.replaceWith(next.root);
       current = next;
       document.body.className = next.bodyClass;

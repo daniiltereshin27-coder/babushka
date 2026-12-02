@@ -63,8 +63,8 @@ export function submitRequest(db, body) {
   const telegram = typeof body.telegram === 'string' ? body.telegram.trim().replace(/^@/,'') : '';
   if (typeof token !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(token) || name.length < 2 || name.length > 80 ||
       !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(telegram) ||
-      !['rules','privacy','aml'].every(key => consents?.[key] === true))
-    return {status:400,error:'Проверьте имя, Telegram и обязательные согласия.'};
+      (consents?.rules !== true || consents?.privacy !== true))
+    return {status:400,error:'Проверьте имя, Telegram и согласие с правилами обмена и политикой конфиденциальности.'};
   const input = {src,dst,city,side,value};
   const keys=secrets.get(db);
   const digest=receiptDigest(keys.digest,input,name,telegram,expected);
@@ -80,7 +80,7 @@ export function submitRequest(db, body) {
       if (['rate','send','receive'].some(key => current[key] !== expected?.[key]))
         return {status:409,error:'Курс изменился. Проверьте обновлённые суммы.',current};
       const labels = db.prepare('SELECT key,label,symbol,digits FROM instruments WHERE key IN (?,?)').all(src,dst);
-      const snapshot = {...input, ...current, labels, name, telegram, consents:{rules:true,privacy:true,aml:true}};
+      const snapshot = {...input, ...current, labels, name, telegram, consents:{rules:true,privacy:true, ...(consents.aml === true ? {aml:true} : {})}};
       id = db.prepare('INSERT INTO exchange_requests(token,digest,snapshot) VALUES(?,?,?)')
         .run(storedToken,digest,seal(keys.cipher,storedToken,snapshot)).lastInsertRowid;
     }

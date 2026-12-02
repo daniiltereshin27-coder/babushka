@@ -101,10 +101,10 @@ try {
   assert.equal(await c.locator('#exchange-form [type=submit]').isDisabled(),true);
   await amount('send-amount','1000','receive-amount',990);
   await c.locator('#exchange-form [type=submit]').click();
-  assert.equal(await C('consent-rules').isChecked(),false);
+  assert.equal(await C('consent-terms').isChecked(),false);
   await C('request-name').fill('Тест клиента');await C('request-telegram').fill('@test_client');
   await c.locator('.bx-request__submit').click();await waitText(c,'consent-error','Подтвердите');
-  for(const id of ['rules','privacy','aml'])await C('consent-'+id).check();
+  await C('consent-terms').check();
   await a.locator('[name=percent]').fill('-0.5');await ruleSave();
   await waitText(c,'summary-to','995');await waitText(c,'request-quote-error','Курс изменился');
   await section('locations');
@@ -126,12 +126,12 @@ try {
   // A disabled currency may have been removed from the active selection; reopen the original route.
   await c.reload();await c.locator('#exchange-form [type=submit]').click();
   await C('request-name').fill('Тест клиента');await C('request-telegram').fill('@test_client');
-  for(const key of ['rules','privacy','aml'])await C('consent-'+key).check();
+  await C('consent-terms').check();
   // Change in a different session, with no storage event. Submission must catch the stale quote.
   const row=db.prepare("SELECT * FROM rules WHERE city='Янтарный, Тестовая страна'").get();
   save(db,{...row,enabled:true,tiers:[{threshold:1000,percent:0}]});
   await c.locator('.bx-request__submit').click();await waitText(c,'request-quote-error','Курс изменился');
-  assert.equal(await C('request-name').inputValue(),'Тест клиента');assert.ok(await C('consent-privacy').isChecked());
+  assert.equal(await C('request-name').inputValue(),'Тест клиента');assert.ok(await C('consent-terms').isChecked());
   await waitText(c,'summary-to','1');await screen(c,'reconfirm');
   // Simulate a committed request whose HTTP response never reaches the page.
   await c.route('**/api/requests',async route=>{

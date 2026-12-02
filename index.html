@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/logo-headscarf.png">
   <script data-landing-init>
     // Select the scene before the first paint, including links with a city query.
-    const deskHashes = new Set(['#exchange', '#rules', '#contacts']);
+    const deskHashes = new Set(['#exchange', '#rules', '#privacy', '#contacts']);
     const deskEntry = deskHashes.has(location.hash);
     document.documentElement.classList.add('js');
     document.documentElement.classList.toggle('desk-entry', deskEntry);
@@ -154,7 +154,11 @@
               <div class="bx-form-row"><label for="request-name">Ваше имя <span>*</span></label><input id="request-name" name="name" autocomplete="given-name" placeholder="Как к вам обращаться" maxlength="80" required aria-describedby="request-name-error"><small class="bx-field-error" id="request-name-error"></small></div>
               <div class="bx-form-row"><label for="request-telegram">Telegram <span>*</span></label><input id="request-telegram" name="telegram" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="@username" maxlength="40" required aria-describedby="telegram-hint request-telegram-error"><small id="telegram-hint">Проверьте имя пользователя — менеджер напишет вам сюда.</small><small class="bx-field-error" id="request-telegram-error"></small></div>
               <div class="bx-form-row" id="request-message-row" hidden><label for="request-message" id="request-message-label">Какой обмен вас интересует? <span>*</span></label><textarea id="request-message" name="message" rows="3" maxlength="1000" placeholder="Что отдаёте и получаете, сумма, город" aria-describedby="request-message-error"></textarea><small class="bx-field-error" id="request-message-error"></small></div>
-              <fieldset class="bx-consents"><legend class="sr-only">Согласия</legend><label><input type="checkbox" id="consent-rules" required><span>Я согласен с <button type="button" data-document="rules">правилами обмена</button></span></label><label><input type="checkbox" id="consent-privacy" required><span>Я согласен с <button type="button" data-document="privacy">политикой конфиденциальности</button></span></label><label><input type="checkbox" id="consent-aml" required><span>Я ознакомлен с <button type="button" data-document="aml">условиями AML/KYC</button></span></label><small class="bx-field-error" id="consent-error" aria-live="polite"></small></fieldset>
+              <fieldset class="bx-consents">
+                <legend class="sr-only">Согласие</legend>
+                <label><input type="checkbox" id="consent-terms" aria-describedby="consent-error" required><span>Я согласен с <a href="#rules" data-document="rules">правилами обмена</a> и <a href="#privacy" data-document="privacy">политикой конфиденциальности</a></span></label>
+                <small class="bx-field-error" id="consent-error" aria-live="polite"></small>
+              </fieldset>
               <div class="bx-form-note"><strong>Заявки принимаются круглосуточно</strong><p>Первый освободившийся менеджер свяжется с вами в Telegram. Реквизиты и условия сделки обсуждаются в личном чате.</p></div>
               <p id="request-quote-error" class="bx-field-error" role="alert" hidden></p>
               <button class="desk__submit bx-request__submit" type="submit">Отправить заявку</button>

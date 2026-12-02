@@ -13,13 +13,13 @@ function draft(db) {
   const input={src:'USDT_TRC20',dst:'USD',city:'Москва, Россия',side:'send',value:'1000'};
   const {send,receive,rate}=quote(db,input);
   return {...input,expected:{send,receive,rate},token:randomUUID(),name:'Тест',telegram:'@test_client',
-    consents:{rules:true,privacy:true,aml:true}};
+    consents:{rules:true,privacy:true}};
 }
 
 test('server rejects invalid contacts, missing consents, changed quotes, limits and city pauses before storing',t=>{
   const db=openStore(':memory:');t.after(()=>db.close());initRequests(db,key);
   const body=draft(db);
-  for(const invalid of [{name:' '},{telegram:'@'},{token:'invalid'},{consents:{rules:true,privacy:true}}])
+  for(const invalid of [{name:' '},{telegram:'@'},{token:'invalid'},{consents:{rules:true}},{consents:{privacy:true}},{consents:{rules:false,privacy:false}}])
     assert.equal(submitRequest(db,{...body,...invalid}).status,400);
   assert.equal(submitRequest(db,{...body,value:'100'}).status,409);
   const changed=submitRequest(db,{...body,expected:{...body.expected,receive:990}});

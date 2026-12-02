@@ -328,10 +328,10 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
     fieldError('request-name',name.length<2?'Укажите имя — минимум 2 символа.':'');
     fieldError('request-telegram',!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(telegram)?'Укажите Telegram: от 5 до 32 латинских букв, цифр или знаков _.':'');
     fieldError('request-message',requestMode!=='exchange'&&$('#request-message').value.trim().length<5?'Расскажите немного подробнее — минимум 5 символов.':'');
-    const consentOK=[...requestForm.querySelectorAll('input[type=checkbox]')].every(c=>c.checked);
-    $('#consent-error').textContent=consentOK?'':'Подтвердите обязательные согласия.';
+    const consentOK=$('#consent-terms').checked;
+    $('#consent-error').textContent=consentOK?'':'Подтвердите согласие с правилами обмена и политикой конфиденциальности.';
     const invalid=requestForm.querySelector('[aria-invalid=true]');
-    if(invalid)invalid.focus();else if(!consentOK)$('#consent-rules').focus();
+    if(invalid)invalid.focus();else if(!consentOK)$('#consent-terms').focus();
     return !invalid&&consentOK;
   }
   async function openRequest(mode='exchange'){
@@ -373,7 +373,7 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
           side:snapshot.side,value:snapshot.value,
           expected:{rate:snapshot.rate,send:snapshot.send,receive:snapshot.receive},
           name:$('#request-name').value,telegram:$('#request-telegram').value,
-          consents:Object.fromEntries(['rules','privacy','aml'].map(key=>[key,$('#consent-'+key).checked]))};
+          consents:{rules:$('#consent-terms').checked,privacy:$('#consent-terms').checked}};
         const response = await fetch('/api/requests', {
           method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingRequest)
         });
@@ -437,8 +437,12 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
     dialog.scrollTop = 0;
     $('#request-document').focus({preventScroll:true});
   }
-  document.querySelectorAll('[data-document]').forEach(button => {
-    button.onclick = () => showDocument(button.dataset.document, button);
+  document.querySelectorAll('[data-document]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showDocument(link.dataset.document, link);
+    });
   });
   $('#document-back').onclick = () => {
     $('#request-document').hidden = true;
@@ -539,9 +543,9 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
       }
       showDesk();
     }
-    if (!dialog.open && hash === '#rules') {
+    if (!dialog.open && (hash === '#rules' || hash === '#privacy')) {
       routedDialog = hash;
-      showDocument('rules', null);
+      showDocument(hash.slice(1), null);
     } else if (!dialog.open && hash === '#contacts') {
       routedDialog = hash;
       openRequest('feedback');
@@ -559,7 +563,7 @@ $('#'+side+'-city').value=value;$('#'+side+'-city-label').textContent=value.repl
   }
 
   section.inert = true;
-  document.querySelectorAll('a[href="#exchange"],a[href="#rules"],a[href="#contacts"],.header a[href="#home"]')
+  document.querySelectorAll('a[href="#exchange"],a[href="#rules"]:not([data-document]),a[href="#contacts"],.header a[href="#home"]')
     .forEach(link => link.addEventListener('click', openFromLink));
   window.openExchangeScene = () => navigate('#exchange');
   window.addEventListener('hashchange', () => applyRoute(false));
